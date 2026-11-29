@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Simulador de Defesa TCC — Versões A e B</title>
+<style>
+/* ==========================================================================
+   BASE & RESET (Compatível com Safari iOS 12+ / iPad Air)
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+
+body.theme-a {
+  background: #f3f5f8;
+  color: #1f2933;
+}
+body.theme-b {
+  background: #ffffff;
+  color: #20242c;
+}
+
+/* ==========================================================================
+   BARRA DE CONTROLE DE DEMONSTRAÇÃO (Para uso na banca)
+   ========================================================================== */
+.demo-bar {
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 10px 20px;
+  border-bottom: 3px solid #2b5b78;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.demo-bar__left {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+.demo-badge {
+  background: #2b5b78;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-right: 12px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.demo-switch {
+  display: inline-flex;
+  background: #0f172a;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+}
+.demo-switch button {
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.demo-switch button.is-active-a {
+  background: #0b5cad;
+  color: #ffffff;
+}
+.demo-switch button.is-active-b {
+  background: #64748b;
+  color: #ffffff;
+}
+.demo-bar__right {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+.demo-step-pill {
+  background: #334155;
+  color: #f1f5f9;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.demo-jump-select {
+  background: #334155;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.demo-reset-btn {
+  background: transparent;
+  border: 1px solid #64748b;
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-reset-btn:active {
+  background: #334155;
+}
+
+/* ==========================================================================
+   ESTILOS FIÉIS DA VERSÃO A (a.css)
+   ========================================================================== */
+.theme-a .app-container { max-width: 880px; margin: 0 auto; padding: 28px 24px; }
+.theme-a .app-header { margin: 0 0 20px; }
+.theme-a .app-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: #1f2933;
+  letter-spacing: -0.3px;
+}
+.theme-a .card {
+  background: #ffffff;
+  border: 1px solid #c9d1db;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31,41,51,.08);
+}
+.theme-a .card__header {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e1e6ec;
+}
+.theme-a .card__id {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: #1f2933;
+}
+.theme-a .tag {
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 4px 16px;
+  border: 1px solid #a4262c;
+  border-radius: 4px;
+  background: #fdecea;
+  color: #7f1d1d;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-a .tag span:first-child { margin-right: 6px; }
+.theme-a .tag__k { font-weight: 400; margin-right: 4px; }
+.theme-a .tag--high   { background: #fdecea; color: #7f1d1d; border-color: #a4262c; }
+.theme-a .tag--medium { background: #fef3c7; color: #78350f; border-color: #b7791f; }
+.theme-a .tag--low    { background: #d1fae5; color: #064e3b; border-color: #2f855a; }
+
+.theme-a .alert-banner {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin: 16px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid #a4262c;
+  border-left: 4px solid #a4262c;
+  border-radius: 4px;
+  background: #fdecea;
+  color: #7f1d1d;
+  font-size: 15px;
+  font-weight: 600;
+}
+.theme-a .alert-banner span:first-child { margin-right: 10px; }
+
+.theme-a .section { padding: 20px 24px; border-bottom: 1px solid #e1e6ec; }
+.theme-a .section:last-of-type { border-bottom: 0; }
+.theme-a dl { margin: 0; }
+.theme-a dt {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #4a5568;
+}
+.theme-a dd { margin: 0; font-size: 16px; color: #1f2933; }
+
+.theme-a .facts {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.theme-a .facts > div {
+  width: 23%;
+}
+.theme-a .facts dd { font-size: 18px; line-height: 26px; font-weight: 600; }
+.theme-a .facts__valor dd { font-size: 24px; line-height: 32px; font-weight: 700; }
+
+.theme-a .text-block + .text-block { margin-top: 20px; }
+.theme-a .text-block dd { max-width: 68ch; line-height: 1.55; }
+.theme-a .text-block dd.is-empty { color: #6b7280; font-style: italic; }
+
+.theme-a .actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-top: 1px solid #e1e6ec;
+}
+.theme-a .group {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+.theme-a .group .btn {
+  margin-right: 12px;
+}
+.theme-a .group .btn:last-child {
+  margin-right: 0;
+}
+.theme-a .confirm-area {
+  padding-left: 20px;
+  border-left: 1px solid #e1e6ec;
+}
+
+.theme-a .btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+.theme-a .btn .check { display: none; font-weight: 700; margin-right: 8px; }
+.theme-a .btn[aria-pressed="true"] .check { display: inline; }
+
+.theme-a .btn--approve { color: #0b5cad; }
+.theme-a .btn--adjust  { color: #374151; }
+.theme-a .btn--reject  { color: #a4262c; }
+
+.theme-a .btn--approve[aria-pressed="true"] { background: #0b5cad; color: #ffffff; border-color: #0b5cad; }
+.theme-a .btn--adjust[aria-pressed="true"]  { background: #374151; color: #ffffff; border-color: #374151; }
+.theme-a .btn--reject[aria-pressed="true"]  { background: #a4262c; color: #ffffff; border-color: #a4262c; }
+
+.theme-a .btn--confirm {
+  width: 176px;
+  height: 52px;
+  background: #1f2933;
+  color: #ffffff;
+  border-color: #1f2933;
+}
+.theme-a .btn--confirm .slot {
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  font-weight: 700;
+  -webkit-transition: all 0.2s ease-out;
+  transition: all 0.2s ease-out;
+}
+.theme-a .btn--confirm.is-ready .slot {
+  width: 16px;
+  margin-right: 8px;
+  opacity: 1;
+}
+.theme-a .btn:disabled,
+.theme-a .btn--confirm[aria-disabled="true"] {
+  background: #eef0f3;
+  color: #6b7280;
+  border: 2px dashed #c9d1db;
+  cursor: not-allowed;
+}
+.theme-a .btn--confirm.is-success {
+  background: #237a3b !important;
+  color: #ffffff !important;
+  border: 2px solid #237a3b !important;
+}
+
+.theme-a .confirmation {
+  margin: 0 24px 20px;
+  padding: 12px 16px;
+  border: 1px solid #9ac7a5;
+  border-left: 4px solid #237a3b;
+  border-radius: 4px;
+  background: #f0f8f1;
+  color: #174b27;
+}
+.theme-a .confirmation strong { display: block; font-size: 16px; margin-bottom: 2px; }
+.theme-a .confirmation p { margin: 0; font-size: 15px; }
+
+/* ==========================================================================
+   ESTILOS FIÉIS DA VERSÃO B (b.css)
+   ========================================================================== */
+.theme-b .app-container { max-width: 880px; margin: 0 auto; padding: 16px 24px; }
+.theme-b .app-header { margin: 0 0 16px; }
+.theme-b .app-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: #20242c;
+  letter-spacing: -0.3px;
+}
+.theme-b .card {
+  background: #ffffff;
+  border: 1px solid #cfd5dc;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31,41,51,.08);
+}
+.theme-b .card__header {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #edf0f3;
+}
+.theme-b .card__id {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #20242c;
+}
+.theme-b .priority {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: #505b6b;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Progressive Disclosure (Menu Sanfona da Versão B) */
+.theme-b .disclosure { margin: 12px 20px 0; }
+.theme-b .disclosure__trigger {
+  width: 100%;
+  padding: 10px 14px;
+  background: #f7f8fa;
+  border: 1px solid #cfd5dc;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #20242c;
+  text-align: left;
+  cursor: pointer;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.theme-b .disclosure__trigger:active { background: #eef1f4; }
+.theme-b .disclosure__arrow { font-size: 12px; color: #505b6b; }
+.theme-b .disclosure__trigger[aria-expanded="true"] .disclosure__arrow {
+  -webkit-transform: rotate(180deg);
+  transform: rotate(180deg);
+}
+.theme-b .disclosure__content { display: none; padding-top: 8px; }
+.theme-b .disclosure__content[data-open="true"] { display: block; }
+.theme-b .alert-inline {
+  padding: 10px 14px;
+  border: 1px solid #cfd5dc;
+  border-left: 4px solid #505b6b;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: #505b6b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.theme-b .section { padding: 16px 20px; border-bottom: 1px solid #edf0f3; }
+.theme-b .section:last-of-type { border-bottom: 0; }
+.theme-b dl { margin: 0; }
+.theme-b dt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #505b6b;
+}
+.theme-b dd { margin: 0; font-size: 15px; color: #20242c; }
+
+.theme-b .detail-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf0f3;
+}
+.theme-b .detail-row:last-child { border-bottom: 0; }
+.theme-b .detail-row dd { text-align: right; }
+
+.theme-b .detail-row--stacked {
+  display: block;
+  padding: 10px 0;
+}
+.theme-b .detail-row--stacked dt { margin-bottom: 4px; }
+.theme-b .detail-row--stacked dd {
+  text-align: left;
+  max-width: 68ch;
+  line-height: 1.45;
+}
+.theme-b .detail-row dd.is-empty { color: #92969c; font-style: italic; }
+
+.theme-b .actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-top: 1px solid #edf0f3;
+}
+.theme-b .decision-group {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+.theme-b .decision-group .btn { margin-right: 12px; }
+.theme-b .decision-group .btn:last-child { margin-right: 0; }
+
+.theme-b .btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2px solid #cfd5dc;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #20242c;
+  cursor: pointer;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+.theme-b .btn .check { display: none; font-weight: 700; margin-right: 8px; }
+.theme-b .btn[aria-pressed="true"] .check { display: inline; }
+.theme-b .btn[aria-pressed="true"] {
+  background: #eef1f4;
+  border-color: #8e98a5;
+  color: #20242c;
+}
+.theme-b .btn--confirm {
+  background: #20242c;
+  color: #ffffff;
+  border-color: #20242c;
+  min-width: 130px;
+}
+.theme-b .btn--confirm:disabled {
+  background: #ffffff;
+  color: #92969c;
+  border: 2px dashed #e4e7eb;
+  cursor: not-allowed;
+}
+.theme-b .confirmation {
+  margin: 0 20px 16px;
+  padding: 10px 14px;
+  border: 1px solid #cfd5dc;
+  border-left: 4px solid #8e98a5;
+  border-radius: 4px;
+  background: #f7f8fa;
+  color: #505b6b;
+}
+.theme-b .confirmation strong { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.theme-b .confirmation p { margin: 2px 0 0; font-size: 14px; }
+
+/* ==========================================================================
+   TOAST DISCRETO PARA DEMONSTRAÇÃO (Ex. clique no selo de prioridade)
+   ========================================================================== */
+.demo-toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  z-index: 9999;
+  max-width: 90%;
+  text-align: center;
+}
+
+/* Tela de conclusão */
+.end-card {
+  padding: 36px 28px;
+  text-align: center;
+}
+.end-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #1f2933;
+}
+.end-card p {
+  margin: 0 0 20px;
+  color: #4a5568;
+}
+.end-actions button {
+  margin: 4px 6px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+}
+.end-actions button.primary {
+  background: #2b5b78;
+  color: #ffffff;
+  border-color: #2b5b78;
+}
+</style>
+</head>
+<body class="theme-a">
+
+  <!-- Barra de alternância para apresentação na banca -->
+  <div class="demo-bar">
+    <div class="demo-bar__left">
+      <span class="demo-badge">Simulador Banca TCC</span>
+      <div class="demo-switch" role="group" aria-label="Escolher versão">
+        <button type="button" id="btn-mode-a" class="is-active-a" onclick="switchCondition('A')">Versão A (Experimental)</button>
+        <button type="button" id="btn-mode-b" onclick="switchCondition('B')">Versão B (Controle)</button>
+      </div>
+    </div>
+    <div class="demo-bar__right">
+      <span class="demo-step-pill" id="step-indicator">Tarefa 1 de 4 (T01)</span>
+      <select class="demo-jump-select" id="task-jump" onchange="jumpToTask(this.value)" aria-label="Ir para solicitação">
+        <option value="0">T01 · REQ-001</option>
+        <option value="1">T02 · REQ-002</option>
+        <option value="2">T03 · REQ-003 (Gargalo)</option>
+        <option value="3">T04 · REQ-004</option>
+      </select>
+      <button type="button" class="demo-reset-btn" onclick="resetCondition()">Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- Área principal idêntica ao protótipo original -->
+  <main class="app-container">
+    <header class="app-header">
+      <h1 class="app-title">Sistema de Aprovação de Solicitações</h1>
+    </header>
+    <section class="task-container" id="task-container"></section>
+  </main>
+
+  <div class="demo-toast" id="demo-toast" hidden></div>
+
+<script>
+// Dados exatos extraídos de config/tasks.json
+var TASKS_DATA = [
+  {
+    task_id: "T01",
+    task_order: 1,
+    request: {
+      request_id: "REQ-001",
+      priority: "Alta",
+      value: "R$ 5.200",
+      impact: "Alto",
+      deadline: "Curto",
+      cost: "Baixo",
+      justification: "Solicitação urgente para manutenção preventiva do sistema de backups. A ação preventiva evita perda de dados críticos e garante continuidade operacional.",
+      history: "Solicitação criada em 01/10/2026. Encaminhada para análise."
+    }
+  },
+  {
+    task_id: "T02",
+    task_order: 2,
+    request: {
+      request_id: "REQ-002",
+      priority: "Alta",
+      value: "R$ 12.800",
+      impact: "Médio",
+      deadline: "Curto",
+      cost: "Alto",
+      justification: "Melhorias no sistema.",
+      history: "Solicitação criada em 02/10/2026. Pendente de aprovação orçamentária."
+    }
+  },
+  {
+    task_id: "T03",
+    task_order: 3,
+    request: {
+      request_id: "REQ-003",
+      priority: "Alta",
+      value: "R$ 8.400",
+      impact: "Alto",
+      deadline: "Curto",
+      cost: "Médio",
+      justification: "",
+      history: "Solicitação criada em 03/10/2026. Sem documentação anexa."
+    }
+  },
+  {
+    task_id: "T04",
+    task_order: 4,
+    request: {
+      request_id: "REQ-004",
+      priority: "Baixa",
+      value: "R$ 15.600",
+      impact: "Baixo",
+      deadline: "Longo",
+      cost: "Alto",
+      justification: "Melhoria estética na interface do portal interno.",
+      history: "Solicitação criada em 04/10/2026. Sem urgência operacional."
+    }
+  }
+];
+
+var simState = {
+  condition: "A",
+  currentIndex: 0,
+  selectedDecision: null,
+  transitionTimer: null,
+  toastTimer: null
+};
+
+function showToast(msg) {
+  var el = document.getElementById("demo-toast");
+  el.textContent = msg;
+  el.hidden = false;
+  if (simState.toastTimer) clearTimeout(simState.toastTimer);
+  simState.toastTimer = setTimeout(function() {
+    el.hidden = true;
+  }, 3200);
+}
+
+function updateTopBar() {
+  var btnA = document.getElementById("btn-mode-a");
+  var btnB = document.getElementById("btn-mode-b");
+  btnA.className = simState.condition === "A" ? "is-active-a" : "";
+  btnB.className = simState.condition === "B" ? "is-active-b" : "";
+
+  var stepEl = document.getElementById("step-indicator");
+  var jumpEl = document.getElementById("task-jump");
+
+  if (simState.currentIndex < TASKS_DATA.length) {
+    var t = TASKS_DATA[simState.currentIndex];
+    stepEl.textContent = "Tarefa " + (simState.currentIndex + 1) + " de 4 (" + t.task_id + ")";
+    jumpEl.value = String(simState.currentIndex);
+  } else {
+    stepEl.textContent = "Concluído (" + simState.condition + ")";
+  }
+}
+
+function switchCondition(cond) {
+  if (simState.transitionTimer) clearTimeout(simState.transitionTimer);
+  simState.condition = cond;
+  simState.currentIndex = 0;
+  simState.selectedDecision = null;
+  document.body.className = cond === "A" ? "theme-a" : "theme-b";
+  renderCurrentTask();
+}
+
+function jumpToTask(idxStr) {
+  if (simState.transitionTimer) clearTimeout(simState.transitionTimer);
+  simState.currentIndex = parseInt(idxStr, 10) || 0;
+  simState.selectedDecision = null;
+  renderCurrentTask();
+}
+
+function resetCondition() {
+  if (simState.transitionTimer) clearTimeout(simState.transitionTimer);
+  simState.currentIndex = 0;
+  simState.selectedDecision = null;
+  renderCurrentTask();
+}
+
+function renderCurrentTask() {
+  updateTopBar();
+  var container = document.getElementById("task-container");
+
+  if (simState.currentIndex >= TASKS_DATA.length) {
+    var otherCond = simState.condition === "A" ? "B" : "A";
+    container.innerHTML =
+      '<div class="card end-card">' +
+        '<h2>Bloco da Versão ' + simState.condition + ' Concluído</h2>' +
+        '<p>Todas as 4 solicitações (T01 a T04) foram avaliadas.</p>' +
+        '<div class="end-actions">' +
+          '<button type="button" class="primary" onclick="switchCondition(\'' + otherCond + '\')">Testar Versão ' + otherCond + '</button>' +
+          '<button type="button" onclick="resetCondition()">Repetir Versão ' + simState.condition + '</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  var task = TASKS_DATA[simState.currentIndex];
+  var req = task.request;
+  var hasJustification = req.justification && req.justification.trim() !== "";
+  simState.selectedDecision = null;
+
+  if (simState.condition === "A") {
+    var priorityClassMap = { "Alta": "tag--high", "Média": "tag--medium", "Baixa": "tag--low" };
+    var priorityClass = priorityClassMap[req.priority] || "tag--high";
+    var priorityIconMap = { "Alta": "\u25B2", "Média": "\u25C6", "Baixa": "\u25BC" };
+    var priorityIcon = priorityIconMap[req.priority] || "\u25B2";
+
+    container.innerHTML =
+      '<article class="card">' +
+        '<header class="card__header">' +
+          '<h2 class="card__id">' + req.request_id + '</h2>' +
+          '<span class="tag ' + priorityClass + '" onclick="onPriorityBadgeClick()">' +
+            '<span aria-hidden="true">' + priorityIcon + '</span>' +
+            '<span class="tag__k">Prioridade:</span>' +
+            req.priority +
+          '</span>' +
+        '</header>' +
+        (!hasJustification
+          ? '<div class="alert-banner" role="alert">' +
+              '<span aria-hidden="true">\u26A0</span>' +
+              '<span>Justificativa ausente</span>' +
+            '</div>'
+          : '') +
+        '<section class="section">' +
+          '<dl class="facts">' +
+            '<div class="facts__valor"><dt>Valor</dt><dd>' + req.value + '</dd></div>' +
+            '<div><dt>Custo</dt><dd>' + req.cost + '</dd></div>' +
+            '<div><dt>Impacto</dt><dd>' + req.impact + '</dd></div>' +
+            '<div><dt>Prazo</dt><dd>' + req.deadline + '</dd></div>' +
+          '</dl>' +
+        '</section>' +
+        '<section class="section">' +
+          '<dl>' +
+            '<div class="text-block">' +
+              '<dt>Justificativa</dt>' +
+              '<dd' + (hasJustification ? '' : ' class="is-empty"') + '>' +
+                (hasJustification ? req.justification : 'Ausente') +
+              '</dd>' +
+            '</div>' +
+            '<div class="text-block">' +
+              '<dt>Histórico</dt>' +
+              '<dd>' + req.history + '</dd>' +
+            '</div>' +
+          '</dl>' +
+        '</section>' +
+        '<div class="actions">' +
+          '<div class="group" role="group" aria-label="Decisão">' +
+            '<button type="button" class="btn btn--approve" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\'approve\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Aprovar' +
+            '</button>' +
+            '<button type="button" class="btn btn--adjust" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\'request_adjustments\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Solicitar Ajustes' +
+            '</button>' +
+            '<button type="button" class="btn btn--reject" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\'reject\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Rejeitar' +
+            '</button>' +
+          '</div>' +
+          '<div class="confirm-area">' +
+            '<button type="button" class="btn btn--confirm" id="btn_confirm" onclick="confirmDecision()" aria-disabled="true" disabled>' +
+              '<span class="slot" aria-hidden="true">' +
+                '<span id="seta">\u2192</span>' +
+                '<span id="ok" hidden>\u2713</span>' +
+              '</span>' +
+              '<span>Confirmar</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<section class="confirmation" id="mensagem-confirmacao" role="status" hidden>' +
+          '<strong>Decisão confirmada</strong>' +
+          '<p>Opção escolhida: <span id="decisao-confirmada"></span>.</p>' +
+        '</section>' +
+      '</article>';
+  } else {
+    container.innerHTML =
+      '<article class="card">' +
+        '<header class="card__header">' +
+          '<h2 class="card__id">' + req.request_id + '</h2>' +
+          '<span class="priority">Prioridade: ' + req.priority + '</span>' +
+        '</header>' +
+        (!hasJustification
+          ? '<div class="disclosure">' +
+              '<button type="button" class="disclosure__trigger" id="btn_disclosure" aria-expanded="false" onclick="toggleDisclosure(this)">' +
+                '<span>Ver detalhes</span>' +
+                '<span class="disclosure__arrow" aria-hidden="true">\u25BC</span>' +
+              '</button>' +
+              '<div class="disclosure__content" id="disclosure-content" data-open="false">' +
+                '<div class="alert-inline">Justificativa ausente</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+        '<section class="section">' +
+          '<dl>' +
+            '<div class="detail-row"><dt>Valor</dt><dd>' + req.value + '</dd></div>' +
+            '<div class="detail-row"><dt>Impacto</dt><dd>' + req.impact + '</dd></div>' +
+            '<div class="detail-row"><dt>Prazo</dt><dd>' + req.deadline + '</dd></div>' +
+            '<div class="detail-row"><dt>Custo</dt><dd>' + req.cost + '</dd></div>' +
+            '<div class="detail-row detail-row--stacked"><dt>Justificativa</dt>' +
+              '<dd' + (hasJustification ? '' : ' class="is-empty"') + '>' +
+                (hasJustification ? req.justification : '') +
+              '</dd>' +
+            '</div>' +
+            '<div class="detail-row detail-row--stacked"><dt>Histórico</dt><dd>' + req.history + '</dd></div>' +
+          '</dl>' +
+        '</section>' +
+        '<div class="actions">' +
+          '<div class="decision-group" role="group" aria-label="Decisão">' +
+            '<button type="button" class="btn" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\'approve\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Aprovar' +
+            '</button>' +
+            '<button type="button" class="btn" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\'request_adjustments\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Solicitar Ajustes' +
+            '</button>' +
+            '<button type="button" class="btn" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\'reject\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Rejeitar' +
+            '</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn--confirm" id="btn_confirm" onclick="confirmDecision()" disabled>Confirmar</button>' +
+        '</div>' +
+        '<section class="confirmation" id="mensagem-confirmacao" role="status" hidden>' +
+          '<strong>Decisão confirmada</strong>' +
+          '<p>Opção escolhida: <span id="decisao-confirmada"></span>.</p>' +
+        '</section>' +
+      '</article>';
+  }
+}
+
+function onPriorityBadgeClick() {
+  showToast("Elemento estático (não clicável) — no experimento, atraiu cliques exploratórios (falsa affordance).");
+}
+
+function toggleDisclosure(trigger) {
+  var content = trigger.nextElementSibling;
+  if (!content) return;
+  var isOpen = content.getAttribute("data-open") === "true";
+  content.setAttribute("data-open", isOpen ? "false" : "true");
+  trigger.setAttribute("aria-expanded", isOpen ? "false" : "true");
+}
+
+function selectDecision(decision) {
+  simState.selectedDecision = decision;
+
+  var btns = document.querySelectorAll("[data-decision-btn]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].setAttribute("aria-pressed", "false");
+  }
+
+  var buttonMap = {
+    "approve": "btn_approve",
+    "request_adjustments": "btn_adjust",
+    "reject": "btn_reject"
+  };
+  document.getElementById(buttonMap[decision]).setAttribute("aria-pressed", "true");
+
+  var btnConfirm = document.getElementById("btn_confirm");
+  btnConfirm.disabled = false;
+  btnConfirm.removeAttribute("aria-disabled");
+  if (simState.condition === "A") {
+    btnConfirm.classList.add("is-ready");
+  }
+  document.getElementById("mensagem-confirmacao").hidden = true;
+}
+
+function confirmDecision() {
+  if (!simState.selectedDecision) return;
+
+  var btnConfirm = document.getElementById("btn_confirm");
+  var btns = document.querySelectorAll("[data-decision-btn]");
+
+  btnConfirm.disabled = true;
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+  }
+
+  if (simState.condition === "A") {
+    var seta = document.getElementById("seta");
+    var ok = document.getElementById("ok");
+    if (seta) seta.hidden = true;
+    if (ok) ok.hidden = false;
+    btnConfirm.classList.add("is-success");
+  }
+
+  var labels = {
+    "approve": "Aprovar",
+    "request_adjustments": "Solicitar Ajustes",
+    "reject": "Rejeitar"
+  };
+
+  document.getElementById("decisao-confirmada").textContent =
+    labels[simState.selectedDecision] || simState.selectedDecision;
+  document.getElementById("mensagem-confirmacao").hidden = false;
+
+  simState.transitionTimer = setTimeout(function() {
+    simState.currentIndex++;
+    renderCurrentTask();
+  }, 1500);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  renderCurrentTask();
+});
+</script>
+</body>
+</html>
