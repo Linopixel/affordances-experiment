@@ -109,6 +109,9 @@ body.theme-b {
   border-radius: 4px;
   font-weight: 600;
   margin-right: 8px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
 }
 .demo-jump-select {
   background: #334155;
@@ -120,6 +123,9 @@ body.theme-b {
   font-size: 13px;
   font-weight: 600;
   margin-right: 8px;
+  min-width: 0;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
 }
 .demo-reset-btn {
   background: transparent;
@@ -131,6 +137,9 @@ body.theme-b {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
 }
 .demo-reset-btn:active {
   background: #334155;
@@ -206,6 +215,7 @@ body.theme-b {
   color: #7f1d1d;
   font-size: 15px;
   font-weight: 600;
+  cursor: pointer;
 }
 .theme-a .alert-banner span:first-child { margin-right: 10px; }
 
@@ -292,6 +302,26 @@ body.theme-b {
 .theme-a .btn--approve[aria-pressed="true"] { background: #0b5cad; color: #ffffff; border-color: #0b5cad; }
 .theme-a .btn--adjust[aria-pressed="true"]  { background: #374151; color: #ffffff; border-color: #374151; }
 .theme-a .btn--reject[aria-pressed="true"]  { background: #a4262c; color: #ffffff; border-color: #a4262c; }
+
+/* Mantém a cor da opção selecionada mesmo quando desabilitada após confirmação */
+.theme-a .btn--approve[aria-pressed="true"]:disabled {
+  background: #0b5cad !important;
+  color: #ffffff !important;
+  border: 2px solid #0b5cad !important;
+  cursor: default;
+}
+.theme-a .btn--adjust[aria-pressed="true"]:disabled {
+  background: #374151 !important;
+  color: #ffffff !important;
+  border: 2px solid #374151 !important;
+  cursor: default;
+}
+.theme-a .btn--reject[aria-pressed="true"]:disabled {
+  background: #a4262c !important;
+  color: #ffffff !important;
+  border: 2px solid #a4262c !important;
+  cursor: default;
+}
 
 .theme-a .btn--confirm {
   width: 176px;
@@ -617,8 +647,21 @@ body.theme-b {
   }
 }
 
+@media (max-width: 390px) {
+  .demo-step-pill,
+  .demo-jump-select,
+  .demo-reset-btn {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .demo-step-pill,
+  .demo-jump-select {
+    margin-right: 5px;
+  }
+}
+
 /* ==========================================================================
-   TOAST DISCRETO PARA DEMONSTRAÇÃO (Ex. clique no selo de prioridade)
+   TOAST DISCRETO PARA DEMONSTRAÇÃO (Ex. clique nos badges estáticos)
    ========================================================================== */
 .demo-toast {
   position: fixed;
@@ -856,14 +899,14 @@ function renderCurrentTask() {
       '<article class="card">' +
         '<header class="card__header">' +
           '<h2 class="card__id">' + req.request_id + '</h2>' +
-          '<span class="tag ' + priorityClass + '" onclick="onPriorityBadgeClick()">' +
+          '<span class="tag ' + priorityClass + '" onclick="onStaticBadgeClick()">' +
             '<span aria-hidden="true">' + priorityIcon + '</span>' +
             '<span class="tag__k">Prioridade:</span>' +
             req.priority +
           '</span>' +
         '</header>' +
         (!hasJustification
-          ? '<div class="alert-banner" role="alert">' +
+          ? '<div class="alert-banner" role="alert" onclick="onStaticBadgeClick()">' +
               '<span aria-hidden="true">\u26A0</span>' +
               '<span>Justificativa ausente</span>' +
             '</div>'
@@ -971,7 +1014,7 @@ function renderCurrentTask() {
   }
 }
 
-function onPriorityBadgeClick() {
+function onStaticBadgeClick() {
   showToast("Elemento estático (não clicável) — no experimento, atraiu cliques exploratórios (falsa affordance).");
 }
 
