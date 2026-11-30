@@ -39,7 +39,7 @@ body.theme-b {
 .demo-bar {
   background: #1e293b;
   color: #f8fafc;
-  padding: 10px 20px;
+  padding: 10px 16px;
   border-bottom: 3px solid #2b5b78;
   display: -webkit-flex;
   display: flex;
@@ -47,8 +47,8 @@ body.theme-b {
   align-items: center;
   -webkit-justify-content: space-between;
   justify-content: space-between;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
   font-size: 13px;
 }
 .demo-bar__left {
@@ -56,8 +56,10 @@ body.theme-b {
   display: flex;
   -webkit-align-items: center;
   align-items: center;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
 }
 .demo-badge {
   background: #2b5b78;
@@ -65,10 +67,11 @@ body.theme-b {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
-  margin-right: 12px;
+  margin-right: 10px;
   font-size: 11px;
   letter-spacing: 0.4px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .demo-switch {
   display: inline-flex;
@@ -84,9 +87,10 @@ body.theme-b {
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .demo-switch button.is-active-a {
   background: #0b5cad;
@@ -101,6 +105,7 @@ body.theme-b {
   display: flex;
   -webkit-align-items: center;
   align-items: center;
+  min-width: 0;
 }
 .demo-step-pill {
   background: #334155;
@@ -609,6 +614,20 @@ body.theme-b {
   }
 }
 
+@media (max-width: 920px) {
+  .demo-bar {
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .demo-bar__left,
+  .demo-bar__right {
+    width: 100%;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+}
+
 @media (max-width: 640px) {
   .theme-a .app-container,
   .theme-b .app-container {
@@ -741,7 +760,7 @@ body.theme-b {
         <option value="2">T03 · REQ-003 (Gargalo)</option>
         <option value="3">T04 · REQ-004</option>
       </select>
-      <button type="button" class="demo-reset-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Tela Cheia" aria-label="Tela Cheia">&#x26F6;</button>
+      <button type="button" class="demo-reset-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Tela Cheia" aria-label="Tela Cheia"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
       <button type="button" class="demo-reset-btn" onclick="resetCondition()">Reiniciar</button>
     </div>
   </div>
