@@ -73,6 +73,9 @@ body.theme-b {
   text-transform: uppercase;
   white-space: nowrap;
 }
+.demo-badge .badge-short {
+  display: none;
+}
 .demo-switch {
   display: inline-flex;
   background: #0f172a;
@@ -720,21 +723,48 @@ body.theme-b {
     padding: 10px 14px;
     gap: 8px;
   }
-  .demo-bar__left,
+  .demo-bar__left {
+    width: 100%;
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
   .demo-bar__right {
     width: 100%;
     -webkit-justify-content: space-between;
     justify-content: space-between;
   }
   .demo-badge {
-    margin-bottom: 6px;
+    margin-right: 6px;
+    margin-bottom: 0;
+    padding: 4px 6px;
+    font-size: 10px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .demo-badge .badge-full {
+    display: none;
+  }
+  .demo-badge .badge-short {
+    display: inline;
   }
   .demo-switch {
-    width: 100%;
+    -webkit-flex: 1 1 auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: -webkit-flex;
+    display: flex;
   }
   .demo-switch button {
-    width: 50%;
+    -webkit-flex: 1 1 50%;
+    flex: 1 1 50%;
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: clamp(11px, 3vw, 12.5px);
     text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -809,7 +839,7 @@ body.theme-b {
   <!-- Barra de alternância para apresentação na banca -->
   <div class="demo-bar">
     <div class="demo-bar__left">
-      <span class="demo-badge">Simulador Banca TCC</span>
+      <span class="demo-badge"><span class="badge-full">Simulador Banca TCC</span><span class="badge-short">Banca TCC</span></span>
       <div class="demo-switch" role="group" aria-label="Escolher versão">
         <button type="button" id="btn-mode-a" class="is-active-a" onclick="switchCondition('A')">Versão A (Experimental)</button>
         <button type="button" id="btn-mode-b" onclick="switchCondition('B')">Versão B (Controle)</button>
