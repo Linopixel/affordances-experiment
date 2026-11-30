@@ -1,5 +1,4 @@
-```python
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -835,7 +834,7 @@ function renderCurrentTask() {
         '<h2>Bloco da Versão ' + simState.condition + ' Concluído</h2>' +
         '<p>Todas as 4 solicitações (T01 a T04) foram avaliadas.</p>' +
         '<div class="end-actions">' +
-          '<button type="button" class="primary" onclick="switchCondition(\\'' + otherCond + '\\')">Testar Versão ' + otherCond + '</button>' +
+          '<button type="button" class="primary" onclick="switchCondition(\'' + otherCond + '\')">Testar Versão ' + otherCond + '</button>' +
           '<button type="button" onclick="resetCondition()">Repetir Versão ' + simState.condition + '</button>' +
         '</div>' +
       '</div>';
@@ -850,8 +849,8 @@ function renderCurrentTask() {
   if (simState.condition === "A") {
     var priorityClassMap = { "Alta": "tag--high", "Média": "tag--medium", "Baixa": "tag--low" };
     var priorityClass = priorityClassMap[req.priority] || "tag--high";
-    var priorityIconMap = { "Alta": "\\u25B2", "Média": "\\u25C6", "Baixa": "\\u25BC" };
-    var priorityIcon = priorityIconMap[req.priority] || "\\u25B2";
+    var priorityIconMap = { "Alta": "\u25B2", "Média": "\u25C6", "Baixa": "\u25BC" };
+    var priorityIcon = priorityIconMap[req.priority] || "\u25B2";
 
     container.innerHTML =
       '<article class="card">' +
@@ -865,7 +864,7 @@ function renderCurrentTask() {
         '</header>' +
         (!hasJustification
           ? '<div class="alert-banner" role="alert">' +
-              '<span aria-hidden="true">\\u26A0</span>' +
+              '<span aria-hidden="true">\u26A0</span>' +
               '<span>Justificativa ausente</span>' +
             '</div>'
           : '') +
@@ -893,21 +892,21 @@ function renderCurrentTask() {
         '</section>' +
         '<div class="actions">' +
           '<div class="group" role="group" aria-label="Decisão">' +
-            '<button type="button" class="btn btn--approve" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'approve\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Aprovar' +
+            '<button type="button" class="btn btn--approve" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\'approve\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Aprovar' +
             '</button>' +
-            '<button type="button" class="btn btn--adjust" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'request_adjustments\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Solicitar Ajustes' +
+            '<button type="button" class="btn btn--adjust" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\'request_adjustments\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Solicitar Ajustes' +
             '</button>' +
-            '<button type="button" class="btn btn--reject" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'reject\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Rejeitar' +
+            '<button type="button" class="btn btn--reject" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\'reject\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Rejeitar' +
             '</button>' +
           '</div>' +
           '<div class="confirm-area">' +
             '<button type="button" class="btn btn--confirm" id="btn_confirm" onclick="confirmDecision()" aria-disabled="true" disabled>' +
               '<span class="slot" aria-hidden="true">' +
-                '<span id="seta">\\u2192</span>' +
-                '<span id="ok" hidden>\\u2713</span>' +
+                '<span id="seta">\u2192</span>' +
+                '<span id="ok" hidden>\u2713</span>' +
               '</span>' +
               '<span>Confirmar</span>' +
             '</button>' +
@@ -929,7 +928,7 @@ function renderCurrentTask() {
           ? '<div class="disclosure">' +
               '<button type="button" class="disclosure__trigger" id="btn_disclosure" aria-expanded="false" onclick="toggleDisclosure(this)">' +
                 '<span>Ver detalhes</span>' +
-                '<span class="disclosure__arrow" aria-hidden="true">\\u25BC</span>' +
+                '<span class="disclosure__arrow" aria-hidden="true">\u25BC</span>' +
               '</button>' +
               '<div class="disclosure__content" id="disclosure-content" data-open="false">' +
                 '<div class="alert-inline">Justificativa ausente</div>' +
@@ -952,14 +951,14 @@ function renderCurrentTask() {
         '</section>' +
         '<div class="actions">' +
           '<div class="decision-group" role="group" aria-label="Decisão">' +
-            '<button type="button" class="btn" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'approve\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Aprovar' +
+            '<button type="button" class="btn" id="btn_approve" data-decision-btn aria-pressed="false" onclick="selectDecision(\'approve\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Aprovar' +
             '</button>' +
-            '<button type="button" class="btn" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'request_adjustments\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Solicitar Ajustes' +
+            '<button type="button" class="btn" id="btn_adjust" data-decision-btn aria-pressed="false" onclick="selectDecision(\'request_adjustments\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Solicitar Ajustes' +
             '</button>' +
-            '<button type="button" class="btn" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\\'reject\\')">' +
-              '<span class="check" aria-hidden="true">\\u2713</span>Rejeitar' +
+            '<button type="button" class="btn" id="btn_reject" data-decision-btn aria-pressed="false" onclick="selectDecision(\'reject\')">' +
+              '<span class="check" aria-hidden="true">\u2713</span>Rejeitar' +
             '</button>' +
           '</div>' +
           '<button type="button" class="btn btn--confirm" id="btn_confirm" onclick="confirmDecision()" disabled>Confirmar</button>' +
@@ -1049,26 +1048,3 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 </body>
 </html>
-"""
-
-with open("simulador.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-# Verificar que as aspas escapadas dentro de onclick estão preservadas no arquivo final
-with open("simulador.html", "r", encoding="utf-8") as f:
-    text = f.read()
-assert "onclick=\"selectDecision(\\'approve\\')\"" in text
-print("Verified and generated: simulador.html")
-
-
-```
-
-```text
-Verified and generated: simulador.html
-
-
-```
-
-Na versão anterior, ao gravar o ficheiro via Python, as barras invertidas das aspas internas (`onclick="selectDecision('approve')"`) foram interpretadas pelo Python antes de serem escritas no HTML, gerando um erro de sintaxe no JavaScript que impedia o card de ser desenhado.
-
-Já corrigi esse escape e validei o ficheiro gerado — pode descarregar o **`simulador.html`** corrigido abaixo e substituir no GitHub:
