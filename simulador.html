@@ -141,6 +141,9 @@ body.theme-b {
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
 }
+#btn-fullscreen {
+  margin-right: 6px;
+}
 .demo-reset-btn:active {
   background: #334155;
 }
@@ -609,7 +612,13 @@ body.theme-b {
 @media (max-width: 640px) {
   .theme-a .app-container,
   .theme-b .app-container {
-    padding: 16px;
+    padding: 14px 16px;
+  }
+  .theme-a .app-title,
+  .theme-b .app-title {
+    font-size: clamp(16px, 4.8vw, 22px);
+    line-height: 1.25;
+    white-space: nowrap;
   }
   .theme-a .card__header,
   .theme-b .card__header {
@@ -732,6 +741,7 @@ body.theme-b {
         <option value="2">T03 · REQ-003 (Gargalo)</option>
         <option value="3">T04 · REQ-004</option>
       </select>
+      <button type="button" class="demo-reset-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Tela Cheia" aria-label="Tela Cheia">&#x26F6;</button>
       <button type="button" class="demo-reset-btn" onclick="resetCondition()">Reiniciar</button>
     </div>
   </div>
@@ -1083,6 +1093,28 @@ function confirmDecision() {
     simState.currentIndex++;
     renderCurrentTask();
   }, 1500);
+}
+
+function toggleFullscreen() {
+  var doc = document.documentElement;
+  var isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+  if (!isFs) {
+    if (doc.requestFullscreen) {
+      doc.requestFullscreen().catch(function(){});
+    } else if (doc.webkitRequestFullscreen) {
+      doc.webkitRequestFullscreen();
+    } else if (doc.msRequestFullscreen) {
+      doc.msRequestFullscreen();
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(function(){});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) {
+      document.msExitFullscreen();
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", function() {
