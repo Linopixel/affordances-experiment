@@ -118,19 +118,82 @@ body.theme-b {
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
 }
-.demo-jump-select {
-  background: #334155;
-  color: #ffffff;
-  border: 1px solid #475569;
-  border-radius: 4px;
-  padding: 5px 8px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
+.demo-jump-wrap {
+  position: relative;
   margin-right: 8px;
   min-width: 0;
   -webkit-flex: 1 1 auto;
   flex: 1 1 auto;
+}
+.demo-jump-btn {
+  width: 100%;
+  background: #334155;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  text-align: left;
+  white-space: nowrap;
+}
+.demo-jump-btn:active {
+  background: #475569;
+}
+.demo-jump-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+.demo-jump-caret {
+  font-size: 10px;
+  color: #cbd5e1;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+.demo-jump-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 210px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  z-index: 10000;
+  padding: 4px;
+}
+.demo-jump-option {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo-jump-option:hover,
+.demo-jump-option:active {
+  background: #334155;
+}
+.demo-jump-option.is-selected {
+  background: #0b5cad;
+  color: #ffffff;
 }
 .demo-reset-btn {
   background: transparent;
@@ -677,13 +740,13 @@ body.theme-b {
 
 @media (max-width: 390px) {
   .demo-step-pill,
-  .demo-jump-select,
+  .demo-jump-btn,
   .demo-reset-btn {
     font-size: 12px;
     padding: 5px 7px;
   }
   .demo-step-pill,
-  .demo-jump-select {
+  .demo-jump-wrap {
     margin-right: 5px;
   }
 }
@@ -754,12 +817,18 @@ body.theme-b {
     </div>
     <div class="demo-bar__right">
       <span class="demo-step-pill" id="step-indicator">Tarefa 1 de 4 (T01)</span>
-      <select class="demo-jump-select" id="task-jump" onchange="jumpToTask(this.value)" aria-label="Ir para solicitação">
-        <option value="0">T01 · REQ-001</option>
-        <option value="1">T02 · REQ-002</option>
-        <option value="2">T03 · REQ-003 (Gargalo)</option>
-        <option value="3">T04 · REQ-004</option>
-      </select>
+      <div class="demo-jump-wrap" id="task-jump-wrap">
+        <button type="button" class="demo-jump-btn" id="task-jump-btn" onclick="toggleJumpMenu(event)" aria-haspopup="listbox" aria-expanded="false" aria-label="Ir para solicitação">
+          <span class="demo-jump-label" id="task-jump-label">T01 · REQ-001</span>
+          <span class="demo-jump-caret" aria-hidden="true">&#x25BC;</span>
+        </button>
+        <div class="demo-jump-menu" id="task-jump-menu" role="listbox" hidden>
+          <button type="button" class="demo-jump-option is-selected" data-idx="0" onclick="selectJumpTask(0)">T01 · REQ-001</button>
+          <button type="button" class="demo-jump-option" data-idx="1" onclick="selectJumpTask(1)">T02 · REQ-002</button>
+          <button type="button" class="demo-jump-option" data-idx="2" onclick="selectJumpTask(2)">T03 · REQ-003 (Gargalo)</button>
+          <button type="button" class="demo-jump-option" data-idx="3" onclick="selectJumpTask(3)">T04 · REQ-004</button>
+        </div>
+      </div>
       <button type="button" class="demo-reset-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Tela Cheia" aria-label="Tela Cheia"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
       <button type="button" class="demo-reset-btn" onclick="resetCondition()">Reiniciar</button>
     </div>
@@ -854,6 +923,34 @@ function showToast(msg) {
   }, 3200);
 }
 
+var JUMP_LABELS = [
+  "T01 · REQ-001",
+  "T02 · REQ-002",
+  "T03 · REQ-003 (Gargalo)",
+  "T04 · REQ-004"
+];
+
+function closeJumpMenu() {
+  var menu = document.getElementById("task-jump-menu");
+  var btn = document.getElementById("task-jump-btn");
+  if (menu) menu.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function toggleJumpMenu(ev) {
+  if (ev) ev.stopPropagation();
+  var menu = document.getElementById("task-jump-menu");
+  var btn = document.getElementById("task-jump-btn");
+  var willOpen = menu.hidden;
+  menu.hidden = !willOpen;
+  btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+function selectJumpTask(idx) {
+  closeJumpMenu();
+  jumpToTask(idx);
+}
+
 function updateTopBar() {
   var btnA = document.getElementById("btn-mode-a");
   var btnB = document.getElementById("btn-mode-b");
@@ -861,12 +958,16 @@ function updateTopBar() {
   btnB.className = simState.condition === "B" ? "is-active-b" : "";
 
   var stepEl = document.getElementById("step-indicator");
-  var jumpEl = document.getElementById("task-jump");
+  var jumpLabel = document.getElementById("task-jump-label");
+  var opts = document.querySelectorAll(".demo-jump-option");
 
   if (simState.currentIndex < TASKS_DATA.length) {
     var t = TASKS_DATA[simState.currentIndex];
     stepEl.textContent = "Tarefa " + (simState.currentIndex + 1) + " de 4 (" + t.task_id + ")";
-    jumpEl.value = String(simState.currentIndex);
+    if (jumpLabel) jumpLabel.textContent = JUMP_LABELS[simState.currentIndex] || "";
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].className = (i === simState.currentIndex) ? "demo-jump-option is-selected" : "demo-jump-option";
+    }
   } else {
     stepEl.textContent = "Concluído (" + simState.condition + ")";
   }
@@ -1135,6 +1236,13 @@ function toggleFullscreen() {
     }
   }
 }
+
+document.addEventListener("click", function(ev) {
+  var wrap = document.getElementById("task-jump-wrap");
+  if (wrap && !wrap.contains(ev.target)) {
+    closeJumpMenu();
+  }
+});
 
 document.addEventListener("DOMContentLoaded", function() {
   renderCurrentTask();
